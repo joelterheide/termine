@@ -131,6 +131,7 @@
     aufgeklappt: {},      // aufgeklappte Termine „Jugend extern“ (id → true)
     trotzdem: '',         // ausgeblendeter Termin/Aufgabe/Abstimmung, der per Link geöffnet wurde
     profil: leseProfil(), // für wen der Jahresplan angezeigt wird
+    mitTeams: lies('localStorage', 'helferliste.mitTeams') === '1', // „Alles mit Team-Aufgaben“
     vorlage: null,        // geladene Vorlage zum Übernehmen von Terminen (Verwaltung)
     teamAufgaben: {},     // Verwaltung: beim Termin aufgeklappte Team-Aufgaben (id → true)
     vorlageJahr: new Date().getMonth() >= 9 ? new Date().getFullYear() + 1 : new Date().getFullYear(),
@@ -142,14 +143,18 @@
   function einzigartigName(liste) {
     return liste.filter(function (n, i) { return !liste.slice(0, i).some(function (m) { return istGleich(m, n); }); });
   }
-  function setzeProfil(liste) {
+  // mitTeams: bei „alles“ auch die Aufgaben der Teams zeigen
+  function setzeProfil(liste, mitTeams) {
     // Namen wie in config.js schreiben (Groß-/Kleinschreibung), unbekannte beibehalten
     z.profil = einzigartigName(liste.map(neuerName)).map(function (n) {
       return alleZielgruppen().filter(function (b) { return istGleich(b, n); })[0] || n;
     });
+    z.mitTeams = !!mitTeams && !z.profil.length;
     z.trotzdem = '';
     merke('localStorage', 'helferliste.profil', JSON.stringify(z.profil));
+    merke('localStorage', 'helferliste.mitTeams', z.mitTeams ? '1' : '');
   }
+  function allesMitTeams() { return !!z.mitTeams && !!z.profil && !z.profil.length; }
 
   // Link mit ?fuer=Eltern (oder ?fuer=Pinguine,Team%20SoLa) stellt die Auswahl gleich ein
   (function () {
@@ -157,9 +162,10 @@
       var u = new URL(location.href);
       var f = u.searchParams.get('fuer');
       if (f === null) return;
-      var liste = zgListe(f);
+      var mitTeams = /^\s*alle?[\s+-]*(mit[\s-]*)?teams?\s*$/i.test(f);
+      var liste = mitTeams ? [] : zgListe(f);
       if (liste.length === 1 && /^alle?$/i.test(liste[0])) liste = [];
-      setzeProfil(liste);
+      setzeProfil(liste, mitTeams);
       u.searchParams.delete('fuer');
       history.replaceState(null, '', u.pathname + u.search + u.hash);
     } catch (e) { /* egal */ }
@@ -447,6 +453,7 @@
       liste.every(function (x) { return teams.some(function (n) { return istGleich(n, x); }); });
   }
   function imTeam(liste) {
+    if (allesMitTeams()) return true;
     return !!z.profil && liste.some(function (x) { return z.profil.some(function (p) { return istGleich(p, x); }); });
   }
   function binDabei(g) {
@@ -622,7 +629,7 @@
     if (!alleZielgruppen().length || !z.sicht) return '';
     var erstes = z.profil === null;
     if (!erstes && !istOffen('profil')) {
-      var text = z.profil.length ? z.profil.join(', ') : 'alle';
+      var text = z.profil.length ? z.profil.join(', ') : allesMitTeams() ? 'alle, mit Team-Aufgaben' : 'alle';
       return '<p class="profil-zeile">Jahresplan für: <strong>' + esc(text) + '</strong> · ' +
         '<button class="link" data-aktion="profil-aendern">ändern</button>' +
         (admin() && z.profil.length ? ' <span class="leise">(als Verwaltung siehst du trotzdem alles)</span>' : '') + '</p>';
@@ -638,11 +645,12 @@
     return '<form class="kasten profil" data-form="profil">' +
       '<h3>' + (erstes ? 'Für wen soll der Jahresplan sein?' : 'Jahresplan anpassen') + '</h3>' +
       '<p class="tipp">Du siehst dann nur die Termine und Aufgaben, die dich betreffen. Mehrere Häkchen sind möglich. ' +
-      (ZG.teams.length ? 'Aufgaben eines Teams (z. B. ' + esc(ZG.teams[ZG.teams.length > 1 ? 1 : 0]) + ') siehst du nur, wenn du das Team anhakst. ' : '') +
+      (ZG.teams.length ? 'Aufgaben eines Teams (z. B. ' + esc(ZG.teams[ZG.teams.length > 1 ? 1 : 0]) + ') siehst du nur, wenn du das Team anhakst – oder mit „Alles mit Team-Aufgaben“. ' : '') +
       'Die Auswahl gilt nur in diesem Browser und lässt sich oben jederzeit ändern.</p>' +
       boxen('Gruppe', ZG.gruppen) + boxen('Team', teamsListe()) + boxen('Sonstige', ZG.weitere) +
       '<div class="knoepfe"><button type="submit" class="haupt">Übernehmen</button>' +
       '<button type="button" data-aktion="profil-alles">Alles anzeigen</button>' +
+      (teamsListe().length ? '<button type="button" data-aktion="profil-alles-teams">Alles mit Team-Aufgaben</button>' : '') +
       (erstes ? '' : '<button type="button" data-aktion="schliessen">Abbrechen</button>') + '</div>' +
       (erstes ? '' : '<p class="tipp profil-link">Link, der den Jahresplan gleich mit dieser Auswahl öffnet (z. B. für Eltern): ' +
         '<button type="button" class="link" data-aktion="profil-link">Link kopieren</button></p>') +
@@ -2794,17 +2802,19 @@
         break;
 
       case 'profil-alles':
-        setzeProfil([]);
+      case 'profil-alles-teams':
+        setzeProfil([], aktion === 'profil-alles-teams');
         z.offen = null;
         render();
-        zeigeMeldung('Du siehst jetzt alle Termine und Aufgaben.');
+        zeigeMeldung(z.mitTeams ? 'Du siehst jetzt alles – auch die Aufgaben der Teams.' : 'Du siehst jetzt alle Termine und Aufgaben.');
         break;
 
       case 'profil-link': {
         var pf = el.closest('form');
         var auswahl = pf ? fuerAuswahl(pf) : [];
-        var link = location.origin + location.pathname + '?fuer=' + encodeURIComponent(auswahl.length ? auswahl.join(',') : 'alle');
-        var fertigText = 'Link kopiert – er öffnet den Jahresplan für: ' + (auswahl.length ? auswahl.join(', ') : 'alle');
+        var alleText = allesMitTeams() ? 'alle mit Teams' : 'alle';
+        var link = location.origin + location.pathname + '?fuer=' + encodeURIComponent(auswahl.length ? auswahl.join(',') : alleText);
+        var fertigText = 'Link kopiert – er öffnet den Jahresplan für: ' + (auswahl.length ? auswahl.join(', ') : allesMitTeams() ? 'alle, mit Team-Aufgaben' : 'alle');
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(link).then(function () { zeigeMeldung(fertigText); }, function () { zeigeMeldung(link); });
         } else {
