@@ -2055,7 +2055,8 @@
     var termine = d.termine.map(function (v) {
       var da = schonDa(v);
       var vorbei = (v.bis_datum || v.datum) < heute();
-      return { v: v, da: da, vorbei: vorbei, vorwahl: !da && !vorbei };
+      // vorwahl: false in der Vorlage = abgewählt (z. B. noch unsicher)
+      return { v: v, da: da, vorbei: vorbei, vorwahl: !da && !vorbei && v.vorwahl !== false };
     });
     var aufgaben = d.aufgaben.map(function (g) {
       var t = termine.filter(function (x) { return g.termin && x.v.key === g.termin; })[0] || null;

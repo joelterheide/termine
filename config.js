@@ -29,6 +29,7 @@ window.HELFERLISTE = {
   // (unten auf der Seite: „Termine aus Vorlage übernehmen“). Der Jahresplan enthält Regeln
   // statt Daten – beim Übernehmen wählt man das Jahr, die Daten werden dafür ausgerechnet.
   vorlagen: [
+    { titel: 'Gemeindetermine 2027 (Kollektenplan)', datei: 'vorlagen/gemeinde-2027.json' },
     { titel: 'Jahresplan Januar bis Dezember', datei: 'vorlagen/jahresplan.json' }
   ],
 
