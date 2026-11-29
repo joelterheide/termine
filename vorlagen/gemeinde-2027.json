@@ -2,11 +2,23 @@
  "titel": "Gemeindetermine 2027 aus dem Kollektenplan",
  "beschreibung": "Gottesdienste und Feste der Adventskirche, die im Jahresplan noch fehlen – alle als „Jugend extern“ (eingeklappt).",
  "hinweise": [
-  "Quelle: Kollektenplan 2027 der Adventskirche.",
+  "Quelle: Kollektenplan 2027 und Konfi-Fahrplan 2026/27 der Adventskirche.",
   "Was dort noch ein Fragezeichen hat (Kirche Kunterbunt am 6.6., Berggottesdienst am 25.9.), ist hier abgewählt – bei Bedarf anhaken.",
   "Lichterandacht (24.1., 17 Uhr) und Gemeindefest (27.6., mit Familiengottesdienst) stehen schon im Jahresplan – dort ggf. Uhrzeit bzw. Info ergänzen."
  ],
  "termine": [
+  {
+   "key": "lego",
+   "titel": "LEGO-Tage",
+   "datum": "2027-01-14",
+   "bis_datum": "2027-01-16",
+   "zeit": "",
+   "ort": "",
+   "info": "Bau mit an einer riesigen LEGO-Stadt – 2 Stunden nach eigener Wahl. Startzeiten: Do 15:30, Fr 15:30 oder 18:30, Familien-Samstag 9:30 (Geschwister und Familie dürfen mit). Anmeldung erwünscht, Altersangaben im Flyer beachten. Kontakt: Religionspädagoge Jakobus Launhardt.",
+   "plaetze": "",
+   "kategorie": "Jugend extern",
+   "zielgruppen": ""
+  },
   {
    "key": "kk_feb",
    "titel": "Kirche Kunterbunt",
@@ -29,7 +41,7 @@
    "info": "Für alle Ehrenamtlichen der Gemeinde (laut Kollektenplan).",
    "plaetze": "",
    "kategorie": "Jugend extern",
-   "zielgruppen": "MAK, Leiter, Schwarzhalstüchler"
+   "zielgruppen": "MAK (ab 14), Leiter, Schwarzhalstüchler"
   },
   {
    "key": "kk_jun",

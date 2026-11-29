@@ -29,8 +29,15 @@
     var gruppen = KONF.zielgruppen ? liste(k.gruppen) : liste((KONF.putzdienst || {}).gruppen);
     var teams = liste(k.teams);
     var weitere = KONF.zielgruppen ? liste(k.weitere) : (gruppen.length ? ['Eltern'] : []);
-    return { gruppen: gruppen, teams: teams, weitere: weitere, alle: gruppen.concat(teams, weitere) };
+    var frueher = {}; // alter Name (klein) → neuer Name, z. B. 'mak' → 'MAK (ab 14)'
+    Object.keys(k.frueher || {}).forEach(function (alt) { frueher[String(alt).trim().toLowerCase()] = String(k.frueher[alt]).trim(); });
+    return { gruppen: gruppen, teams: teams, weitere: weitere, alle: gruppen.concat(teams, weitere), frueher: frueher };
   })();
+  // umbenannte Zielgruppen: alter Name zählt als neuer
+  function neuerName(n) {
+    n = String(n == null ? '' : n).trim();
+    return ZG.frueher[n.toLowerCase()] || n;
+  }
 
   // 'Pinguine, MAK' → ['Pinguine', 'MAK']. „ab Pinguine“ steht für Pinguine und alle Gruppen,
   // die in config.js danach (älter) kommen – stimmt die Reihenfolge dort, stimmt es überall.
@@ -46,7 +53,7 @@
       ['Termine', 'Aufgaben', 'Abstimmungen'].forEach(function (tab) {
         (d[tab] || []).forEach(function (x) {
           String(x.zielgruppen || '').split(',').forEach(function (n) {
-            n = n.trim();
+            n = neuerName(n);
             if (!n || /^ab\s/i.test(n) || bekannt.some(function (b) { return istGleich(b, n); })) return;
             if (!aus.some(function (b) { return istGleich(b, n); })) aus.push(n);
           });
@@ -60,7 +67,7 @@
 
   function zgListe(w) {
     var aus = [];
-    String(w == null ? '' : w).split(',').map(function (x) { return x.trim(); }).filter(Boolean).forEach(function (x) {
+    String(w == null ? '' : w).split(',').map(neuerName).filter(Boolean).forEach(function (x) {
       var ab = abGruppe(x);
       (ab < 0 ? [x] : ZG.gruppen.slice(ab)).forEach(function (n) {
         if (!aus.some(function (y) { return istGleich(y, n); })) aus.push(n);
@@ -102,7 +109,7 @@
   function leseProfil() {
     try {
       var p = JSON.parse(lies('localStorage', 'helferliste.profil') || 'null');
-      return Array.isArray(p) ? p.map(String).filter(Boolean) : null;
+      return Array.isArray(p) ? einzigartigName(p.map(neuerName).filter(Boolean)) : null;
     } catch (e) { return null; }
   }
 
@@ -132,9 +139,12 @@
     neuAlle: false        // Hinweis „neue Termine“ ganz aufgeklappt
   };
 
+  function einzigartigName(liste) {
+    return liste.filter(function (n, i) { return !liste.slice(0, i).some(function (m) { return istGleich(m, n); }); });
+  }
   function setzeProfil(liste) {
     // Namen wie in config.js schreiben (Groß-/Kleinschreibung), unbekannte beibehalten
-    z.profil = liste.map(function (n) {
+    z.profil = einzigartigName(liste.map(neuerName)).map(function (n) {
       return alleZielgruppen().filter(function (b) { return istGleich(b, n); })[0] || n;
     });
     z.trotzdem = '';
@@ -745,7 +755,7 @@
       var zielP = finde(z.sicht.abstimmungen, zid);
       if (zielP && !passt(zielP.zg)) z.trotzdem = zielP.id;
     }
-    var vorlageHtml = istOffen('import') && admin() ? importHtml() : '';
+    var vorlageHtml = (istOffen('import') && admin() ? importHtml() : '') + umstellenHtml();
     if (z.ansicht === 'tabelle') return ansichtHtml() + vorlageHtml + (istOffen('kalender') ? kalenderFormular() : '') + tabelleHtml();
     var kommend = sichtbareTermine();
     var vergangen = z.sicht.termine.filter(istVorbei).filter(sichtbar);
@@ -1691,6 +1701,87 @@
     zeigeStand();
   }
 
+  // ---------- Zielgruppen umstellen (Verwaltung) ----------
+  // Nach einer Umbenennung in config.js („frueher“) und für MAK-Termine: bei MAK-Terminen keine
+  // Gruppen (nur das MAK-Team); beim „Actiontag + MAK“ bleiben die Gruppen für den Actiontag.
+  var MAK_TEAM = 'MAK (ab 14)';
+  function istMakTermin(titel) {
+    var t = String(titel || '').toLowerCase();
+    return (/(^|[^a-zäöüß])mak([^a-zäöüß]|$)/.test(t) || /weihnachtsmak/.test(t)) && !/actiontag/.test(t);
+  }
+  function istGruppe(n) { return /^ab\s/i.test(n) || ZG.gruppen.some(function (g) { return istGleich(g, n); }); }
+  function neueZielgruppen(w, makTermin) {
+    var alt = String(w || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+    var neu = alt.map(neuerName);
+    var makDa = ZG.teams.some(function (t) { return istGleich(t, MAK_TEAM); });
+    if (makTermin && makDa && neu.some(istGruppe)) {
+      neu = neu.filter(function (n) { return !istGruppe(n); });
+      if (!neu.some(function (n) { return istGleich(n, MAK_TEAM); })) neu.unshift(MAK_TEAM);
+    }
+    neu = einzigartigName(neu);
+    return neu.join(', ') === alt.join(', ') ? null : neu.join(', ');
+  }
+  function umstellungen() {
+    if (!z.daten) return [];
+    var aus = [];
+    z.daten.Termine.forEach(function (t) {
+      if (istTmp(t.id)) return;
+      var neu = neueZielgruppen(t.zielgruppen, istMakTermin(t.titel));
+      if (neu !== null) aus.push({ art: 'termin', zeile: t, neu: neu });
+    });
+    z.daten.Aufgaben.forEach(function (g) {
+      if (istTmp(g.id) || g.eltern_id) return;
+      var neu = neueZielgruppen(g.zielgruppen, false);
+      if (neu !== null) aus.push({ art: 'aufgabe', zeile: g, neu: neu });
+    });
+    return aus;
+  }
+  function umstellenHtml() {
+    if (!admin() || backend.demo && !z.daten) return '';
+    var liste = umstellungen();
+    if (!liste.length) return '';
+    var umbenannt = Object.keys(ZG.frueher).map(function (a) { return '„' + a.toUpperCase() + '“ → „' + ZG.frueher[a] + '“'; });
+    return '<div class="kasten umstellen"><h3>„Für wen?“ umstellen</h3>' + veraltetHinweis(5, 'Das Umstellen wird') +
+      '<p>' + (liste.length === 1 ? 'Ein Eintrag passt' : liste.length + ' Einträge passen') + ' noch nicht zu config.js' +
+      (umbenannt.length ? ' (' + esc(umbenannt.join(', ')) + ')' : '') + '. Bei MAK-Terminen fallen die Gruppen weg – dort gilt nur noch „' + esc(MAK_TEAM) + '“.</p>' +
+      '<details><summary>Was sich ändert</summary><ul class="klein">' + liste.map(function (x) {
+        var r = x.zeile;
+        return '<li>' + (x.art === 'termin' ? esc(datumKurz(r.datum)) + ' ' : 'Aufgabe: ') + esc(r.titel) + ': <span class="leise">' +
+          esc(r.zielgruppen || 'alle') + '</span> → ' + esc(x.neu || 'alle') + '</li>';
+      }).join('') + '</ul></details>' +
+      '<div class="knoepfe"><button class="haupt" data-aktion="umstellen">Jetzt umstellen</button></div></div>';
+  }
+  // jeden Eintrag einzeln mit seinen eigenen Daten speichern – nur „Für wen?“ ändert sich
+  function umstellenStarten(knopf) {
+    var liste = umstellungen();
+    var i = 0;
+    knopf.disabled = true;
+    (function weiter() {
+      if (i >= liste.length) {
+        render();
+        zeigeMeldung(liste.length === 1 ? '1 Eintrag umgestellt.' : liste.length + ' Einträge umgestellt.');
+        return;
+      }
+      var x = liste[i], r = x.zeile, anfrage;
+      knopf.textContent = 'Stelle um … ' + (i + 1) + '/' + liste.length;
+      if (x.art === 'termin') {
+        anfrage = { aktion: 'termin_speichern', termin: {
+          id: r.id, titel: r.titel, datum: r.datum, bis_datum: r.bis_datum || '', zeit: r.von ? r.von + (r.bis ? '-' + r.bis : '') : '',
+          ort: r.ort || '', info: r.info || '', plaetze: r.plaetze == null ? '' : String(r.plaetze), kategorie: r.kategorie || '', zielgruppen: x.neu
+        } };
+      } else {
+        anfrage = { aktion: 'aufgabe_speichern', aufgabe: {
+          id: r.id, titel: r.titel, info: r.info || '', frist: r.frist || '', anzahl: r.anzahl || '0', zielgruppen: x.neu, termin_id: r.termin_id || ''
+        } };
+      }
+      verwalten(anfrage, null).then(function (a) {
+        if (!a.ok) { render(); return; }
+        i++;
+        weiter();
+      });
+    })();
+  }
+
   // ---------- neue Termine ----------
   function terminIds() { return (basis ? basis.Termine : []).map(function (t) { return t.id; }).filter(function (id) { return id && !istTmp(id); }); }
   // dazu: diese IDs, dazu alle bekannten; Gelöschte fallen weg
@@ -2076,7 +2167,7 @@
     var namen = [];
     d.termine.concat(d.aufgaben).forEach(function (x) {
       String(x.zielgruppen || '').split(',').forEach(function (n) {
-        n = n.trim();
+        n = neuerName(n);
         if (n && !namen.some(function (y) { return istGleich(y, n); })) namen.push(n);
       });
     });
@@ -2781,6 +2872,10 @@
         oeffne({ art: 'erinnerungen', welche: aktion === 'erinnerungen-meine' ? 'meine' : '' }, 'form[data-form=erinnerungen] select[name=vorher]');
         break;
 
+      case 'umstellen':
+        umstellenStarten(el);
+        break;
+
       case 'neu-gesehen':
         merkeGesehen(neueTermine().map(function (t) { return t.id; }));
         z.neuAlle = false;
@@ -2979,7 +3074,7 @@
     // „+ weiteres Team“: neue Namen dazu (mehrere mit Komma)
     var neu = f.elements.fuer_neu ? f.elements.fuer_neu.value : '';
     String(neu).split(',').forEach(function (n) {
-      n = n.replace(/\s+/g, ' ').trim().slice(0, 40);
+      n = neuerName(n.replace(/\s+/g, ' ').trim().slice(0, 40));
       if (!n) return;
       n = alleZielgruppen().filter(function (b) { return istGleich(b, n); })[0] || n; // Schreibweise wie vorhanden
       if (!liste.some(function (x) { return istGleich(x, n); })) liste.push(n);

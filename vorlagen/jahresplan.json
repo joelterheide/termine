@@ -2,6 +2,7 @@
  "titel": "Jahresplan Januar bis Dezember",
  "beschreibung": "Alle Termine eines Jahres als Regeln – die Daten werden für das gewählte Jahr ausgerechnet. Grundlage: Jahresplanung 2026 (ab Pinguine), allgemeine Planung, Konfi-Fahrplan, SoLa-Teamplanung.",
  "hinweise": [
+  "MAK-Termine sind nur für das Team „MAK (ab 14)“; beim Actiontag + MAK sind die Gruppen ab Pinguine dabei.",
   "Jedes Datum folgt einer Regel (z. B. „2. Sonntag im Januar“, „Karsamstag“, „Samstag nach der Wiesn“) – so bleiben die Wochentage gleich: MAK sonntags 18 Uhr, Teestube mittwochs, Actiontage und Weihnachtsmak samstags.",
   "Liegt ein Termin in den Ferien, auf der Wiesn oder am Aubinger Weinfest, rückt er eine Woche weiter (steht dann dabei).",
   "Die Schulferien kommen von openholidaysapi.org. Ohne sie wird das Sommerlager auf den ersten Samstag im August gelegt.",
@@ -119,7 +120,7 @@
    "info": "",
    "plaetze": "",
    "kategorie": "",
-   "zielgruppen": "ab Pinguine, MAK",
+   "zielgruppen": "MAK (ab 14)",
    "ausweichen": [
     "ferien"
    ]
@@ -137,7 +138,7 @@
    "info": "",
    "plaetze": "",
    "kategorie": "",
-   "zielgruppen": "ab Pinguine, MAK",
+   "zielgruppen": "MAK (ab 14)",
    "ausweichen": [
     "ferien"
    ]
@@ -155,7 +156,7 @@
    "info": "",
    "plaetze": "",
    "kategorie": "",
-   "zielgruppen": "ab Pinguine, MAK",
+   "zielgruppen": "MAK (ab 14)",
    "ausweichen": [
     "ferien"
    ]
@@ -207,7 +208,7 @@
    "info": "",
    "plaetze": "",
    "kategorie": "",
-   "zielgruppen": "ab Pinguine, MAK",
+   "zielgruppen": "MAK (ab 14)",
    "ausweichen": [
     "ferien",
     "termin:ostern"
@@ -226,7 +227,7 @@
    "info": "",
    "plaetze": "",
    "kategorie": "",
-   "zielgruppen": "ab Pinguine, MAK",
+   "zielgruppen": "ab Pinguine, MAK (ab 14)",
    "ausweichen": [
     "ferien"
    ]
@@ -289,7 +290,7 @@
    "info": "",
    "plaetze": "",
    "kategorie": "",
-   "zielgruppen": "ab Pinguine, MAK",
+   "zielgruppen": "MAK (ab 14)",
    "ausweichen": [
     "termin:konfirmation"
    ]
@@ -307,7 +308,7 @@
    "info": "",
    "plaetze": "",
    "kategorie": "",
-   "zielgruppen": "ab Pinguine, MAK",
+   "zielgruppen": "MAK (ab 14)",
    "ausweichen": [
     "ferien"
    ]
@@ -395,7 +396,7 @@
    "info": "",
    "plaetze": "0",
    "kategorie": "",
-   "zielgruppen": "ab Pinguine, MAK"
+   "zielgruppen": "MAK (ab 14)"
   },
   {
    "key": "sola",
@@ -523,7 +524,7 @@
    "info": "",
    "plaetze": "",
    "kategorie": "",
-   "zielgruppen": "ab Pinguine, MAK"
+   "zielgruppen": "MAK (ab 14)"
   },
   {
    "key": "action2",
@@ -538,7 +539,7 @@
    "info": "",
    "plaetze": "",
    "kategorie": "",
-   "zielgruppen": "ab Pinguine, MAK",
+   "zielgruppen": "ab Pinguine, MAK (ab 14)",
    "ausweichen": [
     "ferien"
    ]
@@ -582,7 +583,7 @@
    "info": "",
    "plaetze": "",
    "kategorie": "",
-   "zielgruppen": "ab Pinguine, MAK"
+   "zielgruppen": "MAK (ab 14)"
   },
   {
    "key": "jwe2",
@@ -632,7 +633,7 @@
    "info": "",
    "plaetze": "0",
    "kategorie": "",
-   "zielgruppen": "ab Pinguine, MAK"
+   "zielgruppen": "MAK (ab 14)"
   },
   {
    "key": "advent",
@@ -661,7 +662,7 @@
    "info": "Ca. 15 Uhr, nach dem Adventsmarkt.",
    "plaetze": "0",
    "kategorie": "",
-   "zielgruppen": "ab Pinguine, MAK"
+   "zielgruppen": "MAK (ab 14)"
   },
   {
    "key": "wmak",
@@ -676,7 +677,7 @@
    "info": "",
    "plaetze": "",
    "kategorie": "",
-   "zielgruppen": "ab Pinguine, MAK"
+   "zielgruppen": "MAK (ab 14)"
   },
   {
    "key": "teestube",
@@ -710,7 +711,7 @@
  "aufgaben": [
   {
    "titel": "Weihnachts-MAK organisieren",
-   "zielgruppen": "MAK",
+   "zielgruppen": "MAK (ab 14)",
    "termin": "wmak",
    "info": "",
    "unter": [

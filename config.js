@@ -21,8 +21,9 @@ window.HELFERLISTE = {
   // (oder kommt eine Gruppe dazu), passen sich alle Termine mit „ab …“ von selbst an.
   zielgruppen: {
     gruppen: ['Wanderfalken', 'Belugas', 'Polarwölfe', 'Pinguine', 'Erdmännchen', 'Barrakudas', 'Stachos', 'Wüstenfüchse', 'Grizzlys'],
-    teams: ['MAK', 'Team SoLa', 'Leiter', 'Schwarzhalstüchler'],   // Arbeitsgruppen mit eigenen Terminen
-    weitere: ['Eltern']               // Zielgruppen außerhalb der Jugend
+    teams: ['MAK (ab 14)', 'Team SoLa', 'Leiter', 'Schwarzhalstüchler'],   // Arbeitsgruppen mit eigenen Terminen
+    weitere: ['Eltern'],              // Zielgruppen außerhalb der Jugend
+    frueher: { 'MAK': 'MAK (ab 14)' } // alte Namen → neue (ältere Einträge und Auswahlen zählen dann mit)
   },
 
   // Vorlagen, aus denen die Verwaltung Termine und Aufgaben auf einmal übernehmen kann
