@@ -38,7 +38,7 @@ window.HELFERLISTE = {
   // die erste Gruppe im Monat „ab“ (JJJJ-MM). Leere Liste = kein Putzdienst anzeigen.
   // Unter „monate“ lassen sich einzelne Monate abweichend festlegen.
   putzdienst: {
-    gruppen: ['Stachos', 'Barrakudas', 'Erdmännchen', 'Belugas', 'Wüstenfüchse','Wanderfalken', 'Pinguine'],            // z. B. ['Gruppe 1', 'Gruppe 2', 'Gruppe 3']
+    gruppen: ['Stachos', 'Barrakudas', 'Erdmännchen', 'Wüstenfüchse','Pinguine', 'Polarwölfe', 'Belugas','Wanderfalken'],            // z. B. ['Gruppe 1', 'Gruppe 2', 'Gruppe 3']
     ab: '2027-1',
     monate: {'2027-08': 'kein Putzdienst'}            // z. B. { '2027-08': 'kein Putzdienst' }
   },
